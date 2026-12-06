@@ -1,0 +1,115 @@
+{
+  "$comment": "What a person must read before it is merged (ADR-0017). See README.md in this folder.",
+  "reviewers": ["Khoiiminh"],
+  "areas": [
+    {
+      "id": "merge-rules",
+      "title": "CI, branch rules and permissions",
+      "why": "These files decide what can be merged and what the checks prove. A mistake here can turn any other check off without a red cross anywhere.",
+      "check": [
+        "Does every required check still run its real commands? Look for removed steps, `if:`, `continue-on-error`, `|| true` and narrower triggers or filters. GitHub counts a skipped job as passed.",
+        "Does any job gain a permission, a secret, or a trigger that runs with the base repository's rights (`pull_request_target`, `workflow_run`)? Could text from a pull request reach a shell command?",
+        "Is every action pinned to a full commit of a publisher we trust?",
+        "Does any other job use the name of a required check, such as `critical-review` or `ci-ok`? GitHub requires a check only by its name.",
+        "In `rules.json`: is anything removed from an area, moved to `ordinary`, or left out of `branchRules`, or is anyone new in `reviewers`? Is that right?",
+        "Does a change to `gate.mjs` or its tests weaken what a thread stands for, who may resolve it, or any check? These files decide what you are asked to review.",
+        "Does `CODEOWNERS` lose an owner? Can a newer run now cancel `critical-review` halfway (`concurrency`)?"
+      ],
+      "paths": ["/.github/"]
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies, the extension manifest and build settings",
+      "why": "Third-party code runs on your computer and in CI, and ships inside the extension. `package.json` is also the extension's manifest: it decides when the extension starts and what it may do. Its scripts decide what CI runs.",
+      "check": [
+        "Is each new package needed, spelled correctly and from a source you trust?",
+        "Does the lockfile change only what `package.json` explains? Watch for new sources and install scripts.",
+        "Does the manifest add an activation event, a command, a setting, or support for untrusted workspaces? Is it needed, and safe?",
+        "Do the scripts and TypeScript settings that CI uses still check everything?"
+      ],
+      "paths": ["package.json", "package-lock.json", "tsconfig*.json", "/.node-version"]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture rules and decisions",
+      "why": "These files say which layer may import which, and the architecture check enforces them. A decision accepted here shapes everything built later.",
+      "check": [
+        "Is an import rule removed, narrowed or given an exception?",
+        "Do the matrix in `src/README.md` and the rules in the two configuration files still match?",
+        "Do you agree with each new or changed decision, and with its stated costs?"
+      ],
+      "paths": [
+        "/eslint.config.mjs",
+        "/.dependency-cruiser.cjs",
+        "/tests/architecture/",
+        "/src/README.md",
+        "/docs/adr/",
+        "/docs/architecture/"
+      ]
+    },
+    {
+      "id": "contracts",
+      "title": "The engine contract",
+      "why": "The extension trusts this file from the engine. It is a binary archive, so the pull request page does not show what changed inside it.",
+      "check": [
+        "Does the archive's SHA-256 equal the one printed by the engine's `contracts` job on `main`? A hash in this pull request proves nothing about where the file came from.",
+        "Do `vendor/README.md` and the lockfile name the same version and hash?"
+      ],
+      "paths": ["/vendor/"]
+    },
+    {
+      "id": "core-rules",
+      "title": "Core rules and use cases",
+      "why": "This is the extension's logic, without VS Code or Node. A mistake here gives users a wrong answer that looks right.",
+      "check": [
+        "Is each rule right for empty, outdated, cancelled and failed results, not only for the normal case?",
+        "Is everything the user sees backed by evidence, and is a missing or outdated result shown as such?"
+      ],
+      "paths": ["/src/core/"]
+    },
+    {
+      "id": "outside-access",
+      "title": "The engine process, the platform and VS Code",
+      "why": "This code starts the engine, talks to the platform and opens files. It must not run or open something that the analysed project chose.",
+      "check": [
+        "Can a workspace setting or file choose which program is run? Is an untrusted workspace handled safely?",
+        "Is everything from the engine and the platform checked before it is used, including file paths and commands?",
+        "Are tokens kept in VS Code's secret storage, never in settings, logs or messages?",
+        "Is the engine process always stopped when the extension is?"
+      ],
+      "paths": ["/src/extension.ts", "/src/adapters/"]
+    },
+    {
+      "id": "webview",
+      "title": "The webview and its messages",
+      "why": "The webview is a web page that can show text from code nobody trusts. If that text can run as a script, it can send messages to the extension.",
+      "check": [
+        "Does the content security policy still block inline and remote scripts?",
+        "Is every text from code inserted as text, never as HTML?",
+        "Is every message checked when it arrives, on both sides?"
+      ],
+      "paths": ["/webview-ui/src/", "/src/shared/", "/src/presentation/"]
+    }
+  ],
+  "ordinary": ["README.md", ".gitkeep", "/.editorconfig", "/.gitignore", "/.prettierignore", "/.prettierrc.json"],
+  "branchRules": {
+    "development": {
+      "rules": ["deletion", "non_fast_forward", "required_linear_history"],
+      "pullRequest": {
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash", "rebase"]
+      },
+      "strictChecks": true,
+      "checks": ["build", "architecture", "ci-ok", "critical-review"]
+    },
+    "main": {
+      "rules": ["deletion", "non_fast_forward", "required_linear_history"],
+      "pullRequest": {
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash", "rebase"]
+      },
+      "strictChecks": false,
+      "checks": ["build", "architecture", "ci-ok", "critical-review", "source-branch"]
+    }
+  }
+}

@@ -27,8 +27,25 @@ export default tseslint.config(
     js.configs.recommended,
     ...tseslint.configs.recommended,
     {
+        // A comment in a source file cannot turn a rule off. An exception is made here, where it is
+        // reviewed (ADR-0017).
+        linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "error" },
+    },
+    {
         rules: {
             "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+        },
+    },
+    {
+        // CI scripts (ADR-0017) run on Node, not in the extension.
+        files: [".github/**/*.mjs"],
+        languageOptions: {
+            globals: Object.fromEntries(
+                ["AbortSignal", "URL", "clearTimeout", "console", "process", "setTimeout"].map((name) => [
+                    name,
+                    "readonly",
+                ]),
+            ),
         },
     },
     {

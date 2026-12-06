@@ -1,30 +1,48 @@
-# Code owners for the files that define this repository's rules (ADR-0009).
+# Code owners: the files a person must review (ADR-0013 decision 4, ADR-0017).
 #
-# Everything else has no owner, so ordinary changes need no extra review. Once the repository
-# moves to an organization with a second maintainer, replace @Khoiiminh with the core team
-# (for example @codeatlas/core) and turn on "Require review from Code Owners" in both rulesets.
-# Until then GitHub only requests a review; nothing is blocked.
+# These are the patterns of .github/critical-review/rules.json, plus the formatting settings. The
+# `architecture` check fails when a critical file has no owner here, so change both together.
+#
+# With one maintainer, GitHub asks nobody for a review: authors cannot review their own pull
+# requests. The review threads that the required check `critical-review` opens do that job today.
+# When a second maintainer joins, replace @Khoiiminh with the core team (for example
+# @codeatlas/core) and turn on these settings in both rulesets: one required approval, "Require
+# review from Code Owners", "Dismiss stale pull request approvals when new commits are pushed" and
+# "Require approval of the most recent reviewable push".
 
-# CI, branch policy and this file
-/.github/                                   @Khoiiminh
+# CI, branch rules and permissions
+/.github/                 @Khoiiminh
 
-# Toolchains and formatting. package.json is also the extension manifest, so owning it means
-# a review for manifest changes too; its scripts define what CI runs.
-/package.json                               @Khoiiminh
-/tsconfig.json                              @Khoiiminh
-/.node-version                              @Khoiiminh
-/.editorconfig                              @Khoiiminh
-/.prettierrc.json                           @Khoiiminh
-/.prettierignore                            @Khoiiminh
+# Dependencies, the extension manifest and build settings
+package.json              @Khoiiminh
+package-lock.json         @Khoiiminh
+tsconfig*.json            @Khoiiminh
+/.node-version            @Khoiiminh
 
-# Architecture rules (ADR-0012): lint and import-boundary configuration and checks
-/eslint.config.mjs                          @Khoiiminh
-/.dependency-cruiser.cjs                    @Khoiiminh
-/tests/architecture/                        @Khoiiminh
+# Architecture rules and decisions
+/eslint.config.mjs        @Khoiiminh
+/.dependency-cruiser.cjs  @Khoiiminh
+/tests/architecture/      @Khoiiminh
+/src/README.md            @Khoiiminh
+/docs/adr/                @Khoiiminh
+/docs/architecture/       @Khoiiminh
 
-# Pinned contract artifact (ADR-0009)
-/vendor/                                    @Khoiiminh
+# The engine contract
+/vendor/                  @Khoiiminh
 
-# Decisions and architecture documentation
-/docs/adr/                                  @Khoiiminh
-/docs/architecture/                         @Khoiiminh
+# Core rules and use cases
+/src/core/                @Khoiiminh
+
+# The engine process, the platform and VS Code
+/src/extension.ts         @Khoiiminh
+/src/adapters/            @Khoiiminh
+
+# The webview and its messages
+/webview-ui/src/          @Khoiiminh
+/src/shared/              @Khoiiminh
+/src/presentation/        @Khoiiminh
+
+# Formatting
+/.editorconfig            @Khoiiminh
+/.prettierrc.json         @Khoiiminh
+/.prettierignore          @Khoiiminh

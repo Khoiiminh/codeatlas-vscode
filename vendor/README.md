@@ -13,7 +13,7 @@ This is the immutable, versioned contract artifact the extension pins (ADR-0009 
 
 **Update** (until registry releases arrive with DIST-01):
 
-1. Take the `codeatlas-contracts` artifact from the engine CI run, or `npm pack` it yourself.
+1. Take the `codeatlas-contracts-<commit>` artifact from the engine's CI run on `main`, never from a pull request, or run `npm pack` yourself on that commit. Its SHA-256 must equal the one that run's `contracts` job printed.
 2. Put the new `codeatlas-contracts-<version>.tgz` here and delete the old one.
 3. Run `npm install --save-exact ./vendor/codeatlas-contracts-<version>.tgz`.
 4. Update this table, then run `npm run typecheck` and `npm run check:architecture`.
