@@ -27,6 +27,13 @@ module.exports = {
             to: { dependencyTypes: ["core"] },
         },
         {
+            name: "no-vscode-api-in-core-shared-or-webview",
+            comment: "ESLint bans import declarations only; this also covers import() and require() (ADR-0012).",
+            severity: "error",
+            from: { path: "^(src/(core|shared)|webview-ui)/" },
+            to: { path: "^vscode$|/@types/vscode/" },
+        },
+        {
             name: "adapters-depend-on-core-only",
             comment: "An adapter imports src/core and itself; adapters never import each other.",
             severity: "error",
